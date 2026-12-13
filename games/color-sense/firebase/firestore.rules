@@ -1,0 +1,22 @@
+rules_version = '2';
+// 절대색감 랭킹 규칙 (Firebase 콘솔 > Firestore Database > 규칙 에 붙여넣고 게시)
+// scores/{uid}: 누구나 읽기, 쓰기는 익명 로그인한 본인 uid 문서만.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function okScore(d, k) {
+      return !(k in d) || (d[k] is number && d[k] >= 0 && d[k] <= 100);
+    }
+    match /scores/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','b1','b5','b10','d1','d5','d10'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 12
+        && okScore(request.resource.data, 'b1')
+        && okScore(request.resource.data, 'b5')
+        && okScore(request.resource.data, 'b10');
+    }
+    // 새 게임은 아래처럼 게임별 컬렉션을 추가하세요 (docs/adding-a-game.md 참고)
+    // match /<게임ID>_scores/{uid} { ... }
+  }
+}

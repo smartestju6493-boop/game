@@ -1,0 +1,27 @@
+{
+  "name": "color-sense-app",
+  "version": "1.3.0",
+  "private": true,
+  "description": "절대색감 - 색 기억 게임 (안드로이드, Capacitor)",
+  "scripts": {
+    "build": "node build.mjs",
+    "sync": "npm run build && npx cap sync android",
+    "apk": "npm run sync && cd android && ./gradlew assembleRelease",
+    "icons": "npx capacitor-assets generate --android --iconBackgroundColor '#1c1c1e' --iconBackgroundColorDark '#1c1c1e' --splashBackgroundColor '#e8e8e5' --splashBackgroundColorDark '#1c1c1e'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/clipboard": "^8.0.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/status-bar": "^8.0.4",
+    "@fontsource/black-han-sans": "^5.3.1",
+    "firebase": "^13.5.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.1",
+    "esbuild": "^0.28.2"
+  }
+}

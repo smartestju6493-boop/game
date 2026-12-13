@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>절대색감</title>
+<link rel="stylesheet" href="app.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e8e5,#1c1c1e);--card:light-dark(#f7f7f5,#28282b);--ink:light-dark(#151517,#f2f2ef);--mute:light-dark(#5b5b60,#a5a5aa);--line:light-dark(#d2d2ce,#3b3b3f);--acc:#ff3366;--btn:light-dark(#151517,#f2f2ef);--btnInk:light-dark(#f7f7f5,#151517);
+--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Noto Sans KR","Noto Sans CJK KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+h1,h2,.big{font-family:"Black Han Sans",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:700;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--btn);color:var(--btnInk)}.ghost{background:transparent;border:1.5px solid var(--line)}
+main{max-width:600px;margin:0 auto;padding:calc(var(--st) + 8px) 16px calc(var(--sb) + 40px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;align-items:center;min-height:52px}
+.top h1{font-size:28px;letter-spacing:.5px}.top h1 span{color:var(--acc)}
+
+.hero{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:5/4;margin:8px 0 18px;
+background:linear-gradient(to bottom,rgba(255,255,255,.6),rgba(255,255,255,0) 42%,rgba(0,0,0,0) 58%,rgba(0,0,0,.7)),linear-gradient(90deg,hsl(350 85% 55%),hsl(25 92% 56%),hsl(50 92% 55%),hsl(95 65% 46%),hsl(165 70% 42%),hsl(200 85% 50%),hsl(235 75% 60%),hsl(280 65% 56%),hsl(330 80% 56%))}
+.hero .ring{position:absolute;left:61%;top:44%;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45);animation:bob 3.2s ease-in-out infinite}
+.hero .ring::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#fff}
+.hero .chip{position:absolute;left:16px;top:16px;width:84px;height:84px;border-radius:18px;background:hsl(205 82% 50%);border:3px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.hero .chip small{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-size:13px;font-weight:700;color:#151517}
+.hero .cap{position:absolute;left:18px;right:18px;bottom:16px;color:#fff}
+.hero .cap h2{font-size:clamp(28px,7vw,44px);text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero .cap p{margin:6px 0 0;font-size:15px;opacity:.92}
+@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,10px)}}
+.name{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:6px 6px 6px 16px;margin-bottom:12px}
+.name label{font-size:14px;color:var(--mute);white-space:nowrap}
+.name input{flex:1;border:0;background:transparent;font-size:16px;font-weight:700;padding:10px 4px;min-height:44px;outline-offset:-2px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border-radius:18px;padding:14px;min-height:118px;text-align:left;border:2px solid transparent;transition:transform .12s}
+.mode:active{transform:scale(.96)}
+.mode .big{font-size:34px}.mode .sub{font-size:13px;color:var(--mute);font-weight:500}
+.mode .best{margin-top:auto;font-size:13px;font-weight:700}
+.mode.hot{background:var(--btn);color:var(--btnInk)}.mode.hot .sub{color:inherit;opacity:.7}
+
+.sect{margin-top:28px}.sect h2{font-size:26px;margin-bottom:12px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.sect .sh h2{margin:0 auto 0 0}.at{font-size:13px;color:var(--mute)}.sm{min-height:40px;padding:0 14px;font-size:14px}.myrec{margin:22px 0 10px;font-weight:700}.rank .n{font-size:22px}
+.tabs{display:flex;gap:6px;background:var(--card);border-radius:14px;padding:4px;margin-bottom:10px}
+.tabs button{flex:1;min-height:40px;border-radius:10px;background:transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--btn);color:var(--btnInk)}
+.rank{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden}
+.rank li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 16px;border-top:1px solid var(--line)}
+.rank li:first-child{border-top:0}
+.rank .n{font-family:"Black Han Sans",sans-serif;font-size:20px;color:var(--mute)}
+.rank li.top .n{color:var(--acc)}
+.rank .who{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .who small{font-weight:500;color:var(--mute);margin-left:6px}
+.rank .sc{font-weight:900;font-variant-numeric:tabular-nums}
+.rank li.me{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.rank li.gap{display:block;text-align:center;padding:4px;color:var(--mute)}
+.rank li.msg{display:block;padding:0}.rank .empty{display:block;color:var(--mute);text-align:center;padding:22px 16px}
+.steps{display:grid;gap:10px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:16px;padding:14px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--btn);color:var(--btnInk);font-family:"Black Han Sans",sans-serif;font-size:20px}
+.steps b{display:block}.steps span{color:var(--mute);font-size:14px}
+
+.bar{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.bar .rd{font-family:"Black Han Sans",sans-serif;font-size:24px}
+.bar .rd small{font-size:16px;color:var(--mute)}
+.bar .tot{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.bar button{min-height:40px;padding:0 14px;font-size:14px}
+.dots{display:flex;gap:5px;margin-bottom:12px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.stage{position:relative;width:min(100%,58vh,560px);aspect-ratio:1;margin:0 auto;border-radius:22px;overflow:hidden;background:#808080;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.layer{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.memo .big{font-size:clamp(26px,7vw,40px)}
+.memo .timer{position:absolute;left:18px;right:18px;bottom:18px;height:8px;border-radius:4px;background:rgba(127,127,127,.35);overflow:hidden}
+.memo .timer i{display:block;height:100%;width:100%;background:currentColor;transform-origin:left}
+.mask{background:#808080;color:#fff}
+.mk{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none}
+.mk.pick{border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.6)}
+.mk.ans{width:40px;height:40px;margin:-20px 0 0 -20px;border:3px dashed #fff;box-shadow:0 0 0 2px #000;animation:pop .35s ease-out}
+.mk.ans::after{content:"정답";position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#000;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}
+@keyframes pop{from{transform:scale(2.2);opacity:0}}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ctl{width:min(100%,58vh,560px);margin:14px auto 0;display:grid;gap:12px}
+.pickrow{display:flex;align-items:center;gap:12px}
+.sw{width:52px;height:52px;border-radius:14px;flex:none;border:2px solid var(--line);background:var(--card)}
+.pickrow p{margin:0;flex:1;font-size:14px;color:var(--mute)}
+.pickrow button{flex:none}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px}
+.cmp div{border-radius:16px;min-height:76px;padding:10px 12px;display:flex;align-items:flex-end;font-size:13px;font-weight:700}
+.cmp .res{background:var(--card);flex-direction:column;align-items:flex-end;justify-content:center;min-width:104px}
+.cmp .res .big{font-size:38px}.cmp .res span{font-size:12px;font-weight:500;color:var(--mute)}
+.verdict{margin:12px 0 0;font-weight:700}.verdict span{font-weight:400;color:var(--mute)}
+.auto{margin-top:14px;display:grid;gap:6px;font-size:13px;color:var(--mute)}.auto b{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.auto i{display:block;height:100%;background:var(--ink);transform-origin:left;animation:drain 1.4s linear forwards}@keyframes drain{to{transform:scaleX(0)}}
+
+.score{background:var(--card);border-radius:24px;padding:22px 20px}
+.score .lbl{font-size:14px;color:var(--mute);font-weight:700}
+.score .num{font-family:"Black Han Sans",sans-serif;font-size:clamp(72px,22vw,112px);line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.score .num small{font-size:.3em;margin-left:4px;color:var(--mute)}
+.score .tier{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,8vw,40px);color:var(--acc);line-height:1.1}
+.score .desc{margin:8px 0 0}
+.meter{position:relative;height:14px;border-radius:7px;margin:18px 0 6px;background:linear-gradient(90deg,#c9c9c4,#9fb0c8,#7a8fe0,#a466e0,#ff3366)}
+.meter i{position:absolute;top:-5px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mute)}.ticks span{position:absolute;transform:translateX(-50%)}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
+.tiles div{aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden}
+.tiles div span{position:absolute;right:4px;bottom:3px;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tilecap{font-size:13px;color:var(--mute);margin:6px 0 0}
+.facts{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.facts li{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;font-size:15px}
+.facts b{color:var(--mute);font-weight:500;font-size:14px}
+.share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.share button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:16px;font-size:14px;background:var(--card);padding:6px}
+.share .kakao{background:#fee500;color:#191600}
+.share small{font-weight:500;font-size:11px;opacity:.75}
+.again{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.saved{font-size:14px;color:var(--mute);margin:16px 0 8px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 24px);transform:translateX(-50%);background:var(--btn);color:var(--btnInk);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:700;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:9}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><h1>절대<span>색감</span></h1></header>
+
+<section id="home">
+<div class="hero" aria-hidden="true">
+<div class="chip"><small>이 색은 어디?</small></div>
+<div class="ring"></div>
+<div class="cap"><h2>3초 보고,<br>정확히 찾아내기</h2><p>사라진 색을 비슷한 색들 사이에서 찾아보세요.</p></div>
+</div>
+<div class="name"><label for="nick">닉네임</label><input id="nick" maxlength="12" autocomplete="off" enterkeyhint="done"></div>
+<div class="modes">
+<button class="mode" data-m="1"><span class="big">1판</span><span class="sub">원샷 승부</span><span class="best" data-best="1"></span></button>
+<button class="mode hot" data-m="5"><span class="big">5판</span><span class="sub">표준 모드</span><span class="best" data-best="5"></span></button>
+<button class="mode" data-m="10"><span class="big">10판</span><span class="sub">마라톤</span><span class="best" data-best="10"></span></button>
+</div>
+<div class="sect">
+<div class="sh"><h2>TOP 3</h2><span class="at" id="homeAt"></span><button class="ghost sm" id="homeLoad">불러오기</button></div>
+<div class="tabs" role="tablist" id="homeTabs">
+<button role="tab" data-t="1" aria-selected="false">1판</button>
+<button role="tab" data-t="5" aria-selected="true">5판</button>
+<button role="tab" data-t="10" aria-selected="false">10판</button>
+</div>
+<ol class="rank" id="homeRank"></ol>
+</div>
+<div class="sect">
+<h2>이렇게 해요</h2>
+<ol class="steps">
+<li><div><b>3초 동안 색을 기억</b><span>화면 가득 색 하나가 나타났다가 사라져요.</span></div></li>
+<li><div><b>스펙트럼에서 터치</b><span>그 색 주변의 비슷한 색들이 연속으로 펼쳐져요. 기억한 색이라고 생각하는 지점을 누르고, 끌어서 조정한 뒤 결정하세요.</span></div></li>
+<li><div><b>색 차이로 채점</b><span>정답 색과 고른 색의 차이(ΔE 2000, 사람 눈 기준 색차)가 작을수록 100점에 가까워요. 모드 점수는 판별 점수의 평균이라 1·5·10판을 서로 비교할 수 있어요.</span></div></li>
+</ol>
+</div>
+</section>
+
+<section id="game" hidden>
+<div class="bar">
+<div class="rd" id="rdLabel">1 <small>/ 5</small></div>
+<div class="tot" id="runTot"></div>
+<button class="ghost" id="quit">그만하기</button>
+</div>
+<div class="dots" id="dots"></div>
+<div class="stage" id="stage">
+<canvas id="cv" aria-label="색 스펙트럼"></canvas>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" id="lineSvg" hidden><line id="ln" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></svg>
+<div class="mk ans" id="mkAns" hidden></div>
+<div class="mk pick" id="mkPick" hidden></div>
+<div class="layer memo" id="memo"><div><div class="big">이 색을 기억하세요</div><p id="memoSec" style="margin:8px 0 0;font-weight:700">3</p></div><div class="timer"><i id="timerBar"></i></div></div>
+<div class="layer mask" id="mask" hidden><div class="big" style="font-size:30px">찾아보세요</div></div>
+</div>
+<div class="ctl">
+<div class="pickrow" id="pickRow">
+<div class="sw" id="pickSw"></div>
+<p id="pickHint">스펙트럼을 누르고 끌어서 위치를 맞추세요</p>
+<button class="primary" id="confirm" disabled>이 색으로 결정</button>
+</div>
+<div id="reveal" hidden>
+<div class="cmp">
+<div id="swAns">정답</div>
+<div id="swMine">내 선택</div>
+<div class="res"><span class="big" id="rScore">0</span><span id="rDe">ΔE 0</span></div>
+</div>
+<p class="verdict" id="rVerdict"></p>
+<div class="auto" id="auto"><b><i id="autoBar"></i></b><span id="autoTxt">다음 색으로 넘어가요 · 화면을 누르면 바로</span></div>
+</div>
+</div>
+</section>
+
+<section id="result" hidden>
+<div class="score">
+<span class="lbl" id="resMode">5판</span>
+<div class="num" id="resNum">0<small>점</small></div>
+<div class="tier" id="resTier"></div>
+<p class="desc" id="resDesc"></p>
+<div class="meter"><i id="resMeter"></i></div>
+<div class="ticks"><span style="left:0">0</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
+</div>
+<div class="tiles" id="tiles"></div>
+<p class="tilecap">각 칸의 왼쪽 위는 정답 색, 오른쪽 아래는 내가 고른 색이에요.</p>
+<ul class="facts" id="facts"></ul>
+<div class="share">
+<button class="kakao" id="shKakao">카카오톡<small>바로 보내기</small></button>
+<button id="shSms">문자<small>메시지 앱</small></button>
+<button id="shMore">다른 앱<small>공유 · 복사</small></button>
+</div>
+<div class="again">
+<button class="primary" id="again">한 번 더</button>
+<button class="ghost" id="toHome">처음으로</button>
+</div>
+<p class="myrec" id="myRec"></p>
+<button class="ghost" id="resLoad" style="width:100%">5판 TOP 3 확인하기</button>
+<ol class="rank" id="resRank" hidden style="margin-top:10px"></ol>
+<p class="saved" id="cmpTop"></p>
+</section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

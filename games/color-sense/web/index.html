@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>절대색감 챌린지</title>
+<meta name="claude:search" content="색을 몇 초 동안 기억한 뒤, 그 색 주변의 연속 스펙트럼에서 같은 색을 찾아 터치하는 색감 기억 게임입니다. 정답 색과의 색차(ΔE)로 점수를 매기고 1판·5판·10판 모드별 랭킹과 색감 등급, 결과 공유 기능이 있습니다. 중성 회색 바탕에 큰 그라데이션 판이 있는 모바일형 게임 화면으로, 컬러 메모리 테스트나 색감 테스트와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e8e5,#1c1c1e);--card:light-dark(#f7f7f5,#28282b);--ink:light-dark(#151517,#f2f2ef);--mute:light-dark(#5b5b60,#a5a5aa);--line:light-dark(#d2d2ce,#3b3b3f);--acc:#ff3366;--btn:light-dark(#151517,#f2f2ef);--btnInk:light-dark(#f7f7f5,#151517)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--btn);color:var(--btnInk)}.ghost{background:transparent;border:1.5px solid var(--line)}
+main{max-width:600px;margin:0 auto;padding:12px 16px 48px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.top h1{font-size:26px;letter-spacing:.5px}
+.top h1 span{color:var(--acc)}
+</style>
+<claude-header class="top"><h1>절대<span>색감</span></h1></claude-header>
+
+<!-- 홈 -->
+<section id="home">
+<style>
+.hero{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:5/4;margin:8px 0 18px;
+background:linear-gradient(to bottom,rgba(255,255,255,.6),rgba(255,255,255,0) 42%,rgba(0,0,0,0) 58%,rgba(0,0,0,.7)),linear-gradient(90deg,hsl(350 85% 55%),hsl(25 92% 56%),hsl(50 92% 55%),hsl(95 65% 46%),hsl(165 70% 42%),hsl(200 85% 50%),hsl(235 75% 60%),hsl(280 65% 56%),hsl(330 80% 56%))}
+.hero .ring{position:absolute;left:61%;top:44%;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45);animation:bob 3.2s ease-in-out infinite}
+.hero .ring::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#fff}
+.hero .chip{position:absolute;left:16px;top:16px;width:84px;height:84px;border-radius:18px;background:hsl(205 82% 50%);border:3px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.hero .chip small{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-size:13px;font-weight:700;color:#151517}
+.hero .cap{position:absolute;left:18px;right:18px;bottom:16px;color:#fff}
+.hero .cap h2{font-size:clamp(28px,7vw,44px);text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero .cap p{margin:6px 0 0;font-size:15px;opacity:.92}
+@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,10px)}}
+.name{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:6px 6px 6px 16px;margin-bottom:12px}
+.name label{font-size:14px;color:var(--mute);white-space:nowrap}
+.name input{flex:1;border:0;background:transparent;font-size:16px;font-weight:700;padding:10px 4px;min-height:44px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--card);border-radius:18px;padding:14px;min-height:118px;text-align:left;border:2px solid transparent;transition:transform .12s,border-color .12s}
+.mode:hover{border-color:var(--ink)}.mode:active{transform:scale(.97)}
+.mode .big{font-size:34px}.mode .sub{font-size:13px;color:var(--mute);font-weight:500}
+.mode .best{margin-top:auto;font-size:13px;font-weight:700}
+.mode.hot{background:var(--btn);color:var(--btnInk)}.mode.hot .sub{color:inherit;opacity:.7}
+</style>
+<div class="hero" aria-hidden="true">
+<div class="chip"><small>이 색은 어디?</small></div>
+<div class="ring"></div>
+<div class="cap"><h2>3초 보고,<br>정확히 찾아내기</h2><p>사라진 색을 비슷한 색들 사이에서 찾아보세요.</p></div>
+</div>
+
+<div class="name"><label for="nick">닉네임</label><input id="nick" maxlength="12" autocomplete="nickname"></div>
+
+<div class="modes">
+<button class="mode" data-m="1"><span class="big">1판</span><span class="sub">원샷 승부</span><span class="best" data-best="1"></span></button>
+<button class="mode hot" data-m="5"><span class="big">5판</span><span class="sub">표준 모드</span><span class="best" data-best="5"></span></button>
+<button class="mode" data-m="10"><span class="big">10판</span><span class="sub">마라톤</span><span class="best" data-best="10"></span></button>
+</div>
+
+<style>
+.sect{margin-top:28px}
+.sect h2{font-size:26px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;background:var(--card);border-radius:14px;padding:4px;margin-bottom:10px}
+.tabs button{flex:1;min-height:40px;border-radius:10px;background:transparent;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--btn);color:var(--btnInk)}
+.rank{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden}
+.rank li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 16px;border-top:1px solid var(--line)}
+.rank li:first-child{border-top:0}
+.rank .n{font-family:"Black Han Sans",sans-serif;font-size:20px;color:var(--mute)}
+.rank li:nth-child(-n+3) .n{color:var(--acc)}
+.rank .who{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .who small{font-weight:500;color:var(--mute);margin-left:6px}
+.rank .sc{font-weight:900;font-variant-numeric:tabular-nums}
+.rank li.me{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.rank li.msg{display:block;padding:0}.rank .empty{display:block;color:var(--mute);text-align:center;padding:22px 16px}
+.steps{display:grid;gap:10px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:16px;padding:14px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--btn);color:var(--btnInk);font-family:"Black Han Sans",sans-serif;font-size:20px}
+.steps b{display:block}.steps span{color:var(--mute);font-size:14px}
+</style>
+<div class="sect">
+<h2>랭킹</h2>
+<div class="tabs" role="tablist" id="homeTabs">
+<button role="tab" data-t="1" aria-selected="false">1판</button>
+<button role="tab" data-t="5" aria-selected="true">5판</button>
+<button role="tab" data-t="10" aria-selected="false">10판</button>
+</div>
+<ol class="rank" id="homeRank"><li class="msg"><span class="empty">랭킹을 불러오는 중…</span></li></ol>
+</div>
+
+<div class="sect">
+<h2>이렇게 해요</h2>
+<ol class="steps">
+<li><div><b>3초 동안 색을 기억</b><span>화면 가득 색 하나가 나타났다가 사라져요.</span></div></li>
+<li><div><b>스펙트럼에서 터치</b><span>그 색 주변의 비슷한 색들이 연속으로 펼쳐져요. 기억한 색이라고 생각하는 지점을 누르고, 끌어서 조정한 뒤 결정하세요.</span></div></li>
+<li><div><b>색 차이로 채점</b><span>정답 색과 고른 색의 차이(ΔE 2000, 사람 눈 기준 색차)가 작을수록 100점에 가까워요. 모드 점수는 판별 점수의 평균이라 1·5·10판을 서로 비교할 수 있어요.</span></div></li>
+</ol>
+</div>
+</section>
+
+<!-- 게임 -->
+<section id="game" hidden>
+<style>
+.bar{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.bar .rd{font-family:"Black Han Sans",sans-serif;font-size:24px}
+.bar .rd small{font-size:16px;color:var(--mute)}
+.bar .tot{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.bar button{min-height:40px;padding:0 14px;font-size:14px}
+.dots{display:flex;gap:5px;margin-bottom:12px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.stage{position:relative;width:min(100%,60vh,560px);aspect-ratio:1;margin:0 auto;border-radius:22px;overflow:hidden;background:#808080;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.layer{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.memo .big{font-size:clamp(26px,7vw,40px)}
+.memo .timer{position:absolute;left:18px;right:18px;bottom:18px;height:8px;border-radius:4px;background:rgba(127,127,127,.35);overflow:hidden}
+.memo .timer i{display:block;height:100%;width:100%;background:currentColor;transform-origin:left}
+.mask{background:#808080;color:#fff}
+.mk{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none}
+.mk.pick{border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.6)}
+.mk.ans{width:40px;height:40px;margin:-20px 0 0 -20px;border:3px dashed #fff;box-shadow:0 0 0 2px #000;animation:pop .35s ease-out}
+.mk.ans::after{content:"정답";position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#000;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}
+@keyframes pop{from{transform:scale(2.2);opacity:0}}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ctl{width:min(100%,60vh,560px);margin:14px auto 0;display:grid;gap:12px}
+.pickrow{display:flex;align-items:center;gap:12px}
+.sw{width:52px;height:52px;border-radius:14px;flex:none;border:2px solid var(--line);background:var(--card)}
+.pickrow p{margin:0;flex:1;font-size:14px;color:var(--mute)}
+.pickrow button{flex:none}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.cmp div{border-radius:16px;min-height:76px;padding:10px 12px;display:flex;align-items:flex-end;font-size:13px;font-weight:700}
+.cmp .res{background:var(--card);flex-direction:column;align-items:flex-end;justify-content:center;min-width:104px}
+.cmp .res .big{font-size:38px}
+.cmp .res span{font-size:12px;font-weight:500;color:var(--mute)}
+.verdict{margin:0;font-weight:700}
+.auto{margin-top:14px;display:grid;gap:6px;font-size:13px;color:var(--mute)}.auto b{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.auto i{display:block;height:100%;background:var(--ink);transform-origin:left;animation:drain 1.4s linear forwards}@keyframes drain{to{transform:scaleX(0)}}
+.verdict span{font-weight:400;color:var(--mute)}
+</style>
+<div class="bar">
+<div class="rd" id="rdLabel">1 <small>/ 5</small></div>
+<div class="tot" id="runTot"></div>
+<button class="ghost" id="quit">그만하기</button>
+</div>
+<div class="dots" id="dots"></div>
+<div class="stage" id="stage">
+<canvas id="cv" aria-label="색 스펙트럼. 기억한 색이 있는 지점을 누르세요"></canvas>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" id="lineSvg" hidden><line id="ln" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></svg>
+<div class="mk ans" id="mkAns" hidden></div>
+<div class="mk pick" id="mkPick" hidden></div>
+<div class="layer memo" id="memo"><div><div class="big">이 색을 기억하세요</div><p id="memoSec" style="margin:8px 0 0;font-weight:700">3</p></div><div class="timer"><i id="timerBar"></i></div></div>
+<div class="layer mask" id="mask" hidden><div class="big" style="font-size:30px">찾아보세요</div></div>
+</div>
+<div class="ctl">
+<div class="pickrow" id="pickRow">
+<div class="sw" id="pickSw"></div>
+<p id="pickHint">스펙트럼을 누르고 끌어서 위치를 맞추세요</p>
+<button class="primary" id="confirm" disabled>이 색으로 결정</button>
+</div>
+<div id="reveal" hidden>
+<div class="cmp">
+<div id="swAns">정답</div>
+<div id="swMine">내 선택</div>
+<div class="res"><span class="big" id="rScore">0</span><span id="rDe">ΔE 0</span></div>
+</div>
+<p class="verdict" id="rVerdict" style="margin-top:12px"></p>
+<div class="auto" id="auto"><b><i id="autoBar"></i></b><span id="autoTxt">다음 색으로 넘어가요 · 화면을 누르면 바로</span></div>
+</div>
+</div>
+</section>
+
+<!-- 결과 -->
+<section id="result" hidden>
+<style>
+.score{background:var(--card);border-radius:24px;padding:22px 20px;position:relative;overflow:hidden}
+.score .mode{all:unset;font-size:14px;color:var(--mute);font-weight:700}
+.score .num{font-family:"Black Han Sans",sans-serif;font-size:clamp(72px,22vw,112px);line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.score .num small{font-size:.3em;margin-left:4px;color:var(--mute)}
+.score .tier{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,8vw,40px);color:var(--acc);line-height:1.1}
+.score .desc{margin:8px 0 0}
+.meter{position:relative;height:14px;border-radius:7px;margin:18px 0 6px;background:linear-gradient(90deg,#c9c9c4,#9fb0c8,#7a8fe0,#a466e0,#ff3366)}
+.meter i{position:absolute;top:-5px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mute)}.ticks span{position:absolute;transform:translateX(-50%)}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px}
+.tiles div{aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden}
+.tiles div span{position:absolute;right:4px;bottom:3px;font-size:12px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tilecap{font-size:13px;color:var(--mute);margin:6px 0 0}
+.facts{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.facts li{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;font-size:15px}
+.facts b{color:var(--mute);font-weight:500;font-size:14px}
+.share{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.share>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:16px;font-weight:700;font-size:14px;text-decoration:none;color:inherit;background:var(--card);border:0;padding:6px}
+.share .kakao{background:#fee500;color:#191600}
+.share small{font-weight:500;font-size:11px;opacity:.75}
+.again{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.saved{font-size:14px;color:var(--mute);margin:16px 0 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--btn);color:var(--btnInk);padding:12px 18px;border-radius:14px;font-size:14px;font-weight:700;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:9}
+</style>
+<div class="score">
+<span class="mode" id="resMode">5판</span>
+<div class="num" id="resNum">0<small>점</small></div>
+<div class="tier" id="resTier"></div>
+<p class="desc" id="resDesc"></p>
+<div class="meter"><i id="resMeter"></i></div>
+<div class="ticks"><span style="left:0">0</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:90%">90</span><span style="left:100%">100</span></div>
+</div>
+<div class="tiles" id="tiles"></div>
+<p class="tilecap">각 칸의 왼쪽 위는 정답 색, 오른쪽 아래는 내가 고른 색이에요.</p>
+<ul class="facts" id="facts"></ul>
+<div class="share">
+<button class="kakao" id="shKakao">카카오톡<small>공유 또는 복사</small></button>
+<a id="shSms" href="sms:">문자<small>메시지 앱 열기</small></a>
+<button id="shCopy">결과 복사<small>어디든 붙여넣기</small></button>
+</div>
+<div class="again">
+<button class="primary" id="again">한 번 더</button>
+<button class="ghost" id="toHome">처음으로</button>
+</div>
+<p class="saved" id="saved"></p>
+<ol class="rank" id="resRank"></ol>
+</section>
+
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const SHARE_URL='https://claude.ai/artifact/CWuN9hWu1R8T2nRG1LJHEW';
+const R=(a,b)=>a+Math.random()*(b-a);
+const wrap=h=>((h%360)+360)%360;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+
+/* ---------- 색 계산 ---------- */
+function hsl2rgb(h,s,l){h=wrap(h);s/=100;l/=100;const a=s*Math.min(l,1-l);const f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return [f(0)*255,f(8)*255,f(4)*255]}
+const css=c=>{const [r,g,b]=hsl2rgb(c.h,c.s,c.l).map(Math.round);return `rgb(${r},${g},${b})`};
+function lab(c){
+  const [r,g,b]=hsl2rgb(c.h,c.s,c.l).map(v=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4});
+  const x=(r*0.4124+g*0.3576+b*0.1805)/0.95047,y=r*0.2126+g*0.7152+b*0.0722,z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;
+  const f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;const fx=f(x),fy=f(y),fz=f(z);
+  return [116*fy-16,500*(fx-fy),200*(fy-fz)];
+}
+function de00(A,B){
+  const [L1,a1,b1]=A,[L2,a2,b2]=B,rad=Math.PI/180;
+  const Cm=(Math.hypot(a1,b1)+Math.hypot(a2,b2))/2;
+  const G=0.5*(1-Math.sqrt(Cm**7/(Cm**7+25**7)));
+  const a1p=a1*(1+G),a2p=a2*(1+G),C1=Math.hypot(a1p,b1),C2=Math.hypot(a2p,b2);
+  const hp=(x,y)=>{if(x===0&&y===0)return 0;const h=Math.atan2(y,x)/rad;return h<0?h+360:h};
+  const h1=hp(a1p,b1),h2=hp(a2p,b2);
+  const dL=L2-L1,dC=C2-C1;let dh=0;
+  if(C1*C2!==0){dh=h2-h1;if(dh>180)dh-=360;else if(dh<-180)dh+=360}
+  const dH=2*Math.sqrt(C1*C2)*Math.sin(dh*rad/2);
+  const Lm=(L1+L2)/2,Cp=(C1+C2)/2;let hm=h1+h2;
+  if(C1*C2!==0){hm=Math.abs(h1-h2)>180?(h1+h2<360?(h1+h2+360)/2:(h1+h2-360)/2):(h1+h2)/2}
+  const T=1-0.17*Math.cos((hm-30)*rad)+0.24*Math.cos(2*hm*rad)+0.32*Math.cos((3*hm+6)*rad)-0.2*Math.cos((4*hm-63)*rad);
+  const dTh=30*Math.exp(-(((hm-275)/25)**2));
+  const RC=2*Math.sqrt(Cp**7/(Cp**7+25**7));
+  const SL=1+0.015*((Lm-50)**2)/Math.sqrt(20+(Lm-50)**2),SC=1+0.045*Cp,SH=1+0.015*Cp*T;
+  const RT=-Math.sin(2*dTh*rad)*RC;
+  return Math.sqrt((dL/SL)**2+(dC/SC)**2+(dH/SH)**2+RT*(dC/SC)*(dH/SH));
+}
+const scoreOf=d=>Math.round(100/(1+(d/8)**1.6));
+const inkOn=c=>lab(c)[0]>62?'#151517':'#fff';
+
+/* ---------- 등급 ---------- */
+const TIERS=[
+  [93,'인간 분광기','측정기 수준의 색 기억력이에요. 색을 숫자처럼 붙잡아 두는, 정말 드문 눈입니다.'],
+  [85,'매의 눈','디자이너도 감탄할 정확도. 채도와 밝기의 미세한 톤 차이까지 기억해 냅니다.'],
+  [75,'컬러리스트','색조·밝기·채도를 안정적으로 기억해요. 색 보정을 믿고 맡길 만한 감각입니다.'],
+  [62,'감각파','큰 방향은 정확히 잡지만, 비슷한 톤 사이의 미묘한 차이에서 살짝 흔들려요.'],
+  [48,'평범한 눈','대부분의 사람과 비슷한 수준이에요. 한 판 더 하면 확 달라질지도 몰라요.'],
+  [30,'흐릿한 기억','색이 사라지는 순간 기억도 함께 날아가는 타입. 3초 동안 색 이름을 붙여 보세요.'],
+  [0,'자유로운 영혼','색은 맞히는 게 아니라 느끼는 것이라는 철학의 소유자예요.']
+];
+const tierOf=s=>TIERS.find(t=>s>=t[0]);
+const deWord=d=>d<2?'나란히 놓아도 전문가만 구분할 차이':d<3.5?'나란히 두면 겨우 알아챌 차이':d<6?'눈에 띄지만 같은 계열의 차이':d<12?'확실히 다른 톤':'다른 색에 가까운 차이';
+const verdictOf=s=>s>=90?'완벽에 가까워요':s>=75?'아주 좋아요':s>=55?'괜찮아요':s>=35?'조금 아깝네요':'꽤 멀었어요';
+const sq=s=>s>=85?'🟩':s>=65?'🟨':s>=45?'🟧':'🟥';
+
+/* ---------- 저장 ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('acg.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('acg.'+k,JSON.stringify(v))}catch(e){}}};
+const nick=$('#nick');
+let defName=store.get('defName',null);
+if(!defName){defName='플레이어'+Math.floor(R(1000,9999));store.set('defName',defName)}
+nick.value=store.get('name',defName);
+nick.addEventListener('input',()=>store.set('name',nick.value));
+const getName=()=>(nick.value.trim()||defName).slice(0,12);
+let bests=store.get('best',{});
+function renderBests(){document.querySelectorAll('[data-best]').forEach(el=>{const b=bests[el.dataset.best];el.textContent=b!=null?'최고 '+b.toFixed(1)+'점':'기록 없음'})}
+renderBests();
+
+/* ---------- 화면 전환 ---------- */
+const show=id=>{for(const s of ['home','game','result'])$('#'+s).hidden=s!==id;window.scrollTo(0,0)};
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- 라운드 생성 ---------- */
+const AX={h:{span:56,min:-1e9,max:1e9},s:{span:50,min:8,max:100},l:{span:40,min:12,max:90}};
+const PAIRS=[['h','l'],['h','s'],['h','l'],['s','l'],['h','s']];
+function makeRound(){
+  const t={h:R(0,360),s:R(42,88),l:R(34,70)};
+  const pair=[...PAIRS[Math.floor(Math.random()*PAIRS.length)]];
+  if(Math.random()<.5)pair.reverse();
+  const axes=pair.map(k=>{
+    const A=AX[k];let lo=t[k]-R(.15,.85)*A.span;
+    lo=Math.max(A.min,Math.min(A.max-A.span,lo));
+    return {k,lo,span:A.span,flip:Math.random()<.5};
+  });
+  const pos=axes.map(a=>{const p=(t[a.k]-a.lo)/a.span;return a.flip?1-p:p});
+  return {t,axes,pos};
+}
+function colorAt(rd,fx,fy){
+  const c={h:rd.t.h,s:rd.t.s,l:rd.t.l};
+  [fx,fy].forEach((f,i)=>{const a=rd.axes[i];c[a.k]=a.lo+a.span*(a.flip?1-f:f)});
+  return c;
+}
+
+/* ---------- 게임 진행 ---------- */
+let mode=5,rounds=[],rd=null,phase='',pick=null,token=0;
+const cv=$('#cv'),stage=$('#stage');
+function draw(){
+  if(!rd)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.max(2,Math.round(cv.clientWidth*dpr)),H=Math.max(2,Math.round(cv.clientHeight*dpr));
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),d=img.data;
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++){
+    const [r,g,b]=hsl2rgb(...Object.values(colorAt(rd,x/(W-1),y/(H-1))));
+    const o=(y*W+x)*4;d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255;
+  }}
+  ctx.putImageData(img,0,0);
+}
+const ro=new ResizeObserver(()=>{if(phase==='pick'||phase==='reveal')draw()});
+ro.observe(cv);
+
+function start(m){
+  mode=m;rounds=[];token++;
+  $('#dots').innerHTML=Array.from({length:m},()=>'<i></i>').join('');
+  show('game');nextRound();
+}
+function setRunTot(){
+  if(!rounds.length){$('#runTot').textContent='';return}
+  const avg=rounds.reduce((a,r)=>a+r.sc,0)/rounds.length;
+  $('#runTot').textContent='평균 '+avg.toFixed(1)+'점';
+}
+function nextRound(){
+  const my=++token;
+  rd=makeRound();pick=null;phase='memo';
+  const n=rounds.length+1;
+  $('#rdLabel').innerHTML=n+' <small>/ '+mode+'</small>';
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<n));
+  setRunTot();
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  ['#mkAns','#mkPick','#lineSvg','#mask','#reveal'].forEach(s=>$(s).hidden=true);
+  $('#pickRow').hidden=false;$('#confirm').disabled=true;
+  $('#pickSw').style.background='';$('#pickHint').textContent='스펙트럼을 누르고 끌어서 위치를 맞추세요';
+  const memo=$('#memo');memo.hidden=false;memo.style.background=css(rd.t);memo.style.color=inkOn(rd.t);
+  const T=3000,t0=performance.now(),bar=$('#timerBar'),sec=$('#memoSec');
+  const tick=now=>{
+    if(my!==token)return;
+    const left=Math.max(0,T-(now-t0));
+    bar.style.transform='scaleX('+(left/T)+')';sec.textContent=Math.ceil(left/1000)||'';
+    if(left>0)requestAnimationFrame(tick);
+    else{memo.hidden=true;$('#mask').hidden=false;
+      setTimeout(()=>{if(my!==token)return;$('#mask').hidden=true;phase='pick';draw()},550)}
+  };
+  requestAnimationFrame(tick);
+}
+function place(el,fx,fy){el.style.left=(fx*100)+'%';el.style.top=(fy*100)+'%';el.hidden=false}
+let dragging=false;
+function setPick(e){
+  const r=cv.getBoundingClientRect();
+  const fx=clamp((e.clientX-r.left)/r.width),fy=clamp((e.clientY-r.top)/r.height);
+  pick={fx,fy,c:colorAt(rd,fx,fy)};
+  place($('#mkPick'),fx,fy);
+  $('#pickSw').style.background=css(pick.c);
+  $('#pickHint').textContent='손을 떼고 결정하거나, 다시 눌러 옮기세요';
+  $('#confirm').disabled=false;
+}
+stage.addEventListener('pointerdown',e=>{if(phase==='reveal'){advance();return}if(phase!=='pick')return;dragging=true;try{stage.setPointerCapture(e.pointerId)}catch(_){}setPick(e)});
+stage.addEventListener('pointermove',e=>{if(dragging&&phase==='pick')setPick(e)});
+const endDrag=()=>dragging=false;
+stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);
+
+function confirmPick(){
+  if(phase!=='pick'||!pick)return;
+  phase='reveal';
+  const de=de00(lab(rd.t),lab(pick.c)),sc=scoreOf(de);
+  const dh=((pick.c.h-rd.t.h+540)%360)-180;
+  rounds.push({t:rd.t,p:pick.c,de,sc,axes:rd.axes.map(a=>a.k),dh,ds:pick.c.s-rd.t.s,dl:pick.c.l-rd.t.l});
+  const [ax,ay]=rd.pos;
+  place($('#mkAns'),ax,ay);
+  const ln=$('#ln');ln.setAttribute('x1',ax*100);ln.setAttribute('y1',ay*100);ln.setAttribute('x2',pick.fx*100);ln.setAttribute('y2',pick.fy*100);
+  $('#lineSvg').hidden=false;
+  const sa=$('#swAns'),sm=$('#swMine');
+  sa.style.background=css(rd.t);sa.style.color=inkOn(rd.t);
+  sm.style.background=css(pick.c);sm.style.color=inkOn(pick.c);
+  $('#rScore').textContent=sc;$('#rDe').textContent='ΔE '+de.toFixed(1);
+  const v=$('#rVerdict');v.textContent=verdictOf(sc)+' ';
+  const sp=document.createElement('span');sp.textContent='· '+deWord(de);v.appendChild(sp);
+  $('#autoTxt').textContent=(rounds.length<mode?'다음 색으로 넘어가요':'결과를 보여드릴게요')+' · 화면을 누르면 바로';
+  $('#pickRow').hidden=true;$('#reveal').hidden=false;
+  const bar=$('#autoBar');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
+  clearTimeout(autoT);autoT=setTimeout(advance,1400);
+  setRunTot();
+}
+let autoT;
+function advance(){if(phase!=='reveal')return;clearTimeout(autoT);rounds.length<mode?nextRound():finish()}
+$('#confirm').addEventListener('click',confirmPick);
+$('#reveal').addEventListener('click',advance);
+$('#quit').addEventListener('click',()=>{token++;phase='';clearTimeout(autoT);show('home')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&phase==='pick'&&pick){e.preventDefault();confirmPick()}else if(e.key==='Enter'&&phase==='reveal'){e.preventDefault();advance()}});
+document.querySelectorAll('.mode[data-m]').forEach(b=>b.addEventListener('click',()=>start(+b.dataset.m)));
+
+/* ---------- 결과 ---------- */
+let lastShare='';
+function finish(){
+  phase='done';token++;
+  const avg=Math.round(rounds.reduce((a,r)=>a+r.sc,0)/rounds.length*10)/10;
+  const avgDe=rounds.reduce((a,r)=>a+r.de,0)/rounds.length;
+  const t=tierOf(avg);
+  $('#resMode').textContent=mode+'판 모드';
+  $('#resNum').innerHTML=avg.toFixed(1)+'<small>점</small>';
+  $('#resTier').textContent=t[1];$('#resDesc').textContent=t[2];
+  $('#resMeter').style.left=avg+'%';
+  const tiles=$('#tiles');
+  tiles.innerHTML=rounds.map(r=>`<div style="background:linear-gradient(135deg,${css(r.t)} 50%,${css(r.p)} 50%)"><span>${r.sc}</span></div>`).join('');
+  // 경향 분석
+  const avgOf=(k,f)=>{const rs=rounds.filter(r=>r.axes.includes(k));return rs.length?rs.reduce((a,r)=>a+f(r),0)/rs.length:null};
+  const mL=avgOf('l',r=>r.dl),mS=avgOf('s',r=>r.ds),mH=avgOf('h',r=>Math.abs(r.dh));
+  const facts=[['평균 오차','ΔE '+avgDe.toFixed(1)+' · '+deWord(avgDe)]];
+  if(mH!=null)facts.push(['색조',mH<4?'색조 기억이 아주 정확해요 (평균 '+mH.toFixed(1)+'° 차이)':mH<10?'색조는 평균 '+mH.toFixed(1)+'° 정도 빗나갔어요':'색조가 자주 흔들렸어요 (평균 '+mH.toFixed(0)+'° 차이)']);
+  if(mL!=null)facts.push(['밝기',mL>4?'실제보다 밝게 기억하는 경향이 있어요 (+'+mL.toFixed(0)+'%)':mL<-4?'실제보다 어둡게 기억하는 경향이 있어요 ('+mL.toFixed(0)+'%)':'밝기 기억은 정확한 편이에요']);
+  if(mS!=null)facts.push(['채도',mS>5?'실제보다 선명하게 기억하는 경향이 있어요 (+'+mS.toFixed(0)+'%)':mS<-5?'실제보다 탁하게 기억하는 경향이 있어요 ('+mS.toFixed(0)+'%)':'채도 기억은 정확한 편이에요']);
+  const best=rounds.reduce((a,r)=>r.sc>a.sc?r:a);
+  if(rounds.length>1)facts.push(['베스트 판',best.sc+'점 · ΔE '+best.de.toFixed(1)]);
+  const ul=$('#facts');ul.textContent='';
+  facts.forEach(([k,v])=>{const li=document.createElement('li');const b=document.createElement('b');b.textContent=k;const s=document.createElement('span');s.textContent=v;li.append(b,s);ul.appendChild(li)});
+  // 공유 문구
+  lastShare='🎨 절대색감 챌린지 · '+mode+'판\n'+avg.toFixed(1)+'점 「'+t[1]+'」\n'+rounds.map(r=>sq(r.sc)).join('')+'\n평균 색 오차 ΔE '+avgDe.toFixed(1)+'\n너도 도전해 봐!'+(SHARE_URL?'\n'+SHARE_URL:'');
+  $('#shSms').href='sms:?&body='+encodeURIComponent(lastShare);
+  // 기록
+  const prev=bests[mode];
+  const isBest=prev==null||avg>prev;
+  if(isBest){bests[mode]=avg;store.set('best',bests);renderBests()}
+  $('#saved').textContent=isBest&&prev!=null?'내 '+mode+'판 최고 기록 경신!':'';
+  resMode=mode;renderRank($('#resRank'),mode);
+  saveRank(mode,avg);
+  show('result');
+}
+$('#again').addEventListener('click',()=>start(mode));
+$('#toHome').addEventListener('click',()=>show('home'));
+
+/* ---------- 공유 ---------- */
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+$('#shKakao').addEventListener('click',async()=>{
+  if(navigator.share){try{await navigator.share({text:lastShare});return}catch(e){if(e&&e.name==='AbortError')return}}
+  toast(await copy(lastShare)?'복사했어요. 카카오톡 대화방에 붙여넣기 하세요':'복사하지 못했어요. 결과 화면을 캡처해 주세요');
+});
+$('#shCopy').addEventListener('click',async()=>toast(await copy(lastShare)?'결과를 복사했어요':'복사하지 못했어요'));
+$('#shSms').addEventListener('click',()=>{copy(lastShare);toast('문자 앱이 안 열리면, 복사된 결과를 붙여넣으세요')});
+
+/* ---------- 랭킹 ---------- */
+let DB=null,uid=null,rows=null,rankNote='랭킹을 불러오는 중…',homeTab=5,resMode=5;
+function renderRank(el,m){
+  el.textContent='';
+  const msg=t=>{const li=document.createElement('li');li.className='msg';const s=document.createElement('span');s.className='empty';s.textContent=t;li.appendChild(s);el.appendChild(li)};
+  if(!rows){msg(rankNote);return}
+  const k='b'+m,list=rows.filter(r=>typeof r[k]==='number').sort((a,b)=>b[k]-a[k]||(a['d'+m]||0)-(b['d'+m]||0));
+  if(!list.length){msg('아직 '+m+'판 기록이 없어요. 첫 번째 주인공이 되어 보세요!');return}
+  const myIdx=list.findIndex(r=>r.id===uid);
+  const top=list.slice(0,30);
+  if(myIdx>=30)top.push(list[myIdx]);
+  top.forEach(r=>{
+    const i=list.indexOf(r);
+    const li=document.createElement('li');if(r.id===uid)li.className='me';
+    const n=document.createElement('span');n.className='n';n.textContent=i+1;
+    const w=document.createElement('span');w.className='who';w.textContent=String(r.name||'익명').slice(0,12);
+    const t=tierOf(r[k]);const sm=document.createElement('small');sm.textContent=t[1];w.appendChild(sm);
+    const s=document.createElement('span');s.className='sc';s.textContent=Number(r[k]).toFixed(1);
+    li.append(n,w,s);el.appendChild(li);
+  });
+  if(el.id==='resRank'&&myIdx>=0){const p=$('#saved');const extra=m+'판 랭킹 '+(myIdx+1)+'위 / '+list.length+'명';p.textContent=p.textContent?p.textContent+' · '+extra:extra}
+}
+function renderAllRanks(){renderRank($('#homeRank'),homeTab);if(!$('#result').hidden)renderRank($('#resRank'),resMode)}
+$('#homeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;homeTab=+b.dataset.t;document.querySelectorAll('#homeTabs button').forEach(x=>x.setAttribute('aria-selected',x===b));renderRank($('#homeRank'),homeTab)});
+async function saveRank(m,sc){
+  if(!DB||!uid)return;
+  try{
+    const ref=DB.doc('scores/'+uid);const snap=await ref.get();
+    const cur=snap.exists?{...snap.data()}:{};
+    const name=getName();let changed=cur.name!==name;
+    if(!(typeof cur['b'+m]==='number'&&cur['b'+m]>=sc)){cur['b'+m]=sc;cur['d'+m]=Date.now();changed=true}
+    cur.name=name;
+    if(changed)await ref.set(cur);
+  }catch(e){const p=$('#saved');p.textContent=(p.textContent?p.textContent+' · ':'')+'랭킹 저장에 실패했어요'}
+}
+(async()=>{
+  if(typeof claude==='undefined'||!claude.use){rankNote='이 화면에서는 랭킹을 쓸 수 없어요. 기록은 이 기기에 저장돼요.';renderAllRanks();return}
+  const timer=setTimeout(()=>{if(!rows){rankNote='랭킹을 불러오지 못했어요. 기록은 이 기기에 저장돼요.';renderAllRanks()}},10000);
+  try{
+    const db=await claude.use('db');
+    if(!db){clearTimeout(timer);rankNote='claude.ai에 로그인하면 랭킹에 참여할 수 있어요.';renderAllRanks();return}
+    const user=await claude.use('user');
+    uid=user?await user.id():null;DB=db;
+    db.collection('scores').onSnapshot(s=>{clearTimeout(timer);rows=s.docs.map(d=>({...d.data(),id:d.id}));renderAllRanks()},()=>{clearTimeout(timer);rankNote='랭킹을 불러올 수 없어요.';renderAllRanks()});
+  }catch(e){clearTimeout(timer);rankNote='랭킹을 불러올 수 없어요.';renderAllRanks()}
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# 의존성·빌드 결과
+node_modules/
+dist/
+*.apk
+*.aab
+
+# 웹 번들 결과 (npm run build 로 생성)
+games/*/app/www/app.js
+games/*/app/www/app.css
+games/*/app/www/fonts/
+
+# 비밀 값 — 절대 올리지 않기
+*.jks
+*.keystore
+keystore.properties
+games/*/app/src/config.js
+google-services.json
+.env
+
+# 기타
+.DS_Store
+Thumbs.db
+*.log
