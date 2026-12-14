@@ -17,6 +17,17 @@ games/*/app/src/config.js
 google-services.json
 .env
 
+# Python (데스크톱 게임)
+__pycache__/
+*.pyc
+.venv/
+
+# 데스크톱 게임 실행 중 생기는 파일 (개인 상태·로그)
+games/*/desktop/*_state.json
+games/*/desktop/*_state.json.tmp
+games/*/desktop/*_log.txt
+games/*/desktop/*_log.txt.old
+
 # 기타
 .DS_Store
 Thumbs.db

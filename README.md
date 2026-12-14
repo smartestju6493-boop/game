@@ -1,12 +1,13 @@
 # 게임 모음
 
-직접 만든 작은 게임들을 한 저장소에 모아 둡니다. 게임마다 `games/` 아래에 폴더 하나씩, 웹 버전과 안드로이드 앱 버전을 함께 둡니다.
+직접 만든 작은 게임들을 한 저장소에 모아 둡니다. 게임마다 `games/` 아래에 폴더 하나씩 두고, 웹·안드로이드·데스크톱 중 해당하는 버전을 함께 넣습니다.
 
 ## 게임 목록
 
-| 게임 | 폴더 | 한 줄 소개 | 웹 | 안드로이드 | 랭킹 |
-|---|---|---|---|---|---|
-| 절대색감 | [`games/color-sense`](games/color-sense) | 3초 본 색을 비슷한 색 스펙트럼에서 찾아내는 색 기억 게임 | ✅ claude.ai 아티팩트 | ✅ v1.3 | Firebase TOP 3 |
+| 게임 | 폴더 | 한 줄 소개 | 웹 | 안드로이드 | 데스크톱 | 랭킹 |
+|---|---|---|---|---|---|---|
+| 절대색감 | [`games/color-sense`](games/color-sense) | 3초 본 색을 비슷한 색 스펙트럼에서 찾아내는 색 기억 게임 | ✅ claude.ai 아티팩트 | ✅ v1.3 | — | Firebase TOP 3 |
+| 바탕화면 몬스터 | [`games/desktop-monster`](games/desktop-monster) | 휴지통에 버린 파일과 CPU 열기를 먹고 랜덤 진화하며 작업표시줄 위를 돌아다니는 몬스터 | — | — | ✅ Windows v0.1 | — |
 
 ## 폴더 구조
 
@@ -16,16 +17,23 @@
 ├── docs/
 │   └── adding-a-game.md       ← 새 게임을 추가하는 순서
 └── games/
-    └── color-sense/           ← 게임 하나 = 폴더 하나 (영문 소문자-하이픈)
-        ├── README.md          ← 게임 규칙, 점수 계산, 버전 기록, 빌드 방법
-        ├── web/index.html     ← 웹 버전 (파일 하나로 완결)
-        ├── app/               ← 안드로이드 앱 (Capacitor)
-        │   ├── src/           ← 게임 코드 (app.js, rank.js, config.example.js)
-        │   ├── www/           ← 화면 HTML (app.js는 빌드로 생성)
-        │   ├── assets/        ← 아이콘·스플래시 원본 그림
-        │   └── android/       ← 안드로이드 네이티브 프로젝트
-        └── firebase/
-            └── firestore.rules ← 랭킹 서버 보안 규칙
+    ├── color-sense/           ← 게임 하나 = 폴더 하나 (영문 소문자-하이픈)
+    │   ├── README.md          ← 게임 규칙, 점수 계산, 버전 기록, 빌드 방법
+    │   ├── web/index.html     ← 웹 버전 (파일 하나로 완결)
+    │   ├── app/               ← 안드로이드 앱 (Capacitor)
+    │   │   ├── src/           ← 게임 코드 (app.js, rank.js, config.example.js)
+    │   │   ├── www/           ← 화면 HTML (app.js는 빌드로 생성)
+    │   │   ├── assets/        ← 아이콘·스플래시 원본 그림
+    │   │   └── android/       ← 안드로이드 네이티브 프로젝트
+    │   └── firebase/
+    │       └── firestore.rules ← 랭킹 서버 보안 규칙
+    └── desktop-monster/       ← 데스크톱 게임
+        ├── README.md
+        ├── desktop/           ← Windows 데스크톱 버전 (Python + PySide6)
+        │   ├── *.py           ← 실행·센서·진화·스프라이트·화면 코드
+        │   ├── requirements.txt
+        │   └── tests/
+        └── screenshots/       ← README 그림
 ```
 
 ## 공통 규칙
@@ -40,5 +48,6 @@
 
 ## 빌드 준비물 (공통)
 
-- Node.js 22 이상, JDK 21, Android SDK (platform 36, build-tools 35)
-- 게임별 빌드 방법은 각 게임 폴더의 README를 보세요.
+- 웹·안드로이드: Node.js 22 이상, JDK 21, Android SDK (platform 36, build-tools 35)
+- 데스크톱(Python): Python 3.10 이상, 게임 폴더의 `desktop/requirements.txt`
+- 게임별 빌드·실행 방법은 각 게임 폴더의 README를 보세요.
