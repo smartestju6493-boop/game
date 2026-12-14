@@ -9,11 +9,14 @@ games/<게임ID>/
 ├── README.md        게임 규칙, 점수, 버전 기록, 빌드 방법
 ├── web/index.html   웹 버전 (있으면)
 ├── app/             안드로이드 앱 (있으면)
+├── desktop/         데스크톱 앱 (있으면, 예: Python + PySide6)
+├── screenshots/     README 그림 (있으면)
 └── firebase/        랭킹을 쓰면 보안 규칙
 ```
 
 - `<게임ID>`는 영문 소문자와 하이픈만 씁니다. 예: `word-chain`, `reaction-time`
 - 앱이 필요 없는 게임이면 `web/`만 있어도 됩니다.
+- 데스크톱 게임은 `desktop/`에 코드와 `requirements.txt`를 두고, 실행 중 생기는 상태·로그 파일은 `*_state.json`, `*_log.txt` 이름을 쓰면 루트 `.gitignore`가 막아 줍니다. 본보기는 `games/desktop-monster`입니다.
 
 ## 2. 안드로이드 앱 뼈대
 
