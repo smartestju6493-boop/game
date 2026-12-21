@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>몬스터 찍어내기</title>
+<meta name="claude:search" content="랜덤 픽셀 몬스터를 진화 라인째로 뽑아서 PNG로 찍어내는 도구. 속성과 색 수(제한 없음, 4·3·2비트, 게임보이, 1비트 흑백 LCD), 16·24·32픽셀 크기를 고르고 뽑기를 누르면 후보 12개가 나온다. 마음에 드는 라인을 보관하거나 시트 PNG로 저장하고, 세 라인을 골라 펫 게임용 ZIP 팩으로 찍어낸다. 주황색 휴대용 게임기 모양의 화면에서 몬스터가 움직이는 스프라이트 생성기.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--shell:light-dark(#ee5a24,#b8431b);--ink:light-dark(#24150e,#f7ede6);--bg:light-dark(#fff8f3,#1c1310);--card:light-dark(#fff,#2a1c16);--line:light-dark(#efdace,#43312a);--mut:light-dark(#7a6155,#bfa99d);--acc:#ffd23f;--bez:#2b2420;--scr:#3f6f9f;--scr-ink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=gb]{--scr:#c9d6a3;--scr-ink:#1f2b12}:root[data-mode=lcd]{--scr:#c7d0a6;--scr-ink:#222a1e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible,input:focus-visible+span,input[type=text]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;width:100%;aspect-ratio:1;background:var(--scr)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--shell);color:#fff;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(34px,5vw,52px)}
+.top p{margin:6px 0 0;max-width:60ch;font-size:16px;color:#fff2ea}
+</style>
+<claude-header class="band top" style="padding-bottom:0">
+  <div>
+    <h1>몬스터 찍어내기</h1>
+    <p>속성과 색 수를 고르고 뽑기를 누르세요. 마음에 드는 진화 라인을 골라 PNG로 찍어냅니다.</p>
+  </div>
+</claude-header>
+
+<style>
+.dev{background:var(--shell);padding-top:20px}
+.devgrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.devgrid{grid-template-columns:minmax(0,1fr)}}
+.bezel{background:var(--bez);border-radius:22px 22px 22px 56px;padding:18px 18px 22px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;color:#f3e9e2;margin:0 4px 12px}
+.meta h2{font-size:clamp(26px,3.4vw,38px);color:#fff}
+.meta span{font-size:14px;color:#d9cbc2}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.screen{background:var(--scr);border-radius:10px;padding:14px 12px 10px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+.stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.stages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stages figure{margin:0;text-align:center;color:var(--scr-ink)}
+.stages canvas{background:transparent}
+.stages figcaption{font-size:13px;line-height:1.3;margin-top:4px}
+.stages figcaption b{display:block;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{background:#3b332e;border-color:#4b423c;color:#fff}
+.acts .main{background:var(--acc);border-color:var(--acc);color:#24150e;font-weight:700}
+.acts .on{background:#fff;color:#24150e}
+#msg{min-height:1.5em;margin:10px 4px 0;color:#f3e9e2;font-size:14px}
+.ctl{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:16px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:700;margin-bottom:8px;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg input+span{display:inline-flex;align-items:center;gap:2px;min-height:40px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);font-size:14px;cursor:pointer;background:var(--card)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.roll{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.roll .big{flex:1 1 160px;background:var(--shell);border-color:var(--shell);color:#fff;font-family:"Do Hyeon",sans-serif;font-size:24px;min-height:56px;border-radius:999px;box-shadow:0 5px 0 #7d2a0f}
+.roll .big:active{transform:translateY(3px);box-shadow:0 2px 0 #7d2a0f}
+.hint{font-size:13px;color:var(--mut);margin:0}
+</style>
+<section class="band dev" aria-label="선택한 진화 라인">
+  <div class="wrap devgrid">
+    <div>
+      <div class="bezel">
+        <div class="meta" id="meta"></div>
+        <div class="screen"><div class="stages" id="hero"></div></div>
+        <div class="acts">
+          <button id="keep" type="button">보관하기</button>
+          <button type="button" data-slot="0">슬롯 1에 넣기</button>
+          <button type="button" data-slot="1">슬롯 2에 넣기</button>
+          <button type="button" data-slot="2">슬롯 3에 넣기</button>
+          <button id="sheet" class="main" type="button">PNG 시트 저장</button>
+        </div>
+        <p id="msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <form class="ctl" id="ctl" onsubmit="return false">
+      <fieldset><legend>속성</legend><div class="seg" id="els"></div></fieldset>
+      <fieldset><legend>색 수</legend><div class="seg" id="modes"></div></fieldset>
+      <fieldset><legend>크기</legend><div class="seg" id="sizes"></div></fieldset>
+      <div class="roll">
+        <button class="big" id="reroll" type="button">새로 뽑기</button>
+        <button id="undo" type="button">이전 뽑기</button>
+      </div>
+      <p class="hint" id="seedinfo"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+.cands h2,.pack h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.card{display:grid;gap:6px;padding:8px;text-align:left;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.card canvas{border-radius:10px}
+.card .nm{font-weight:700;font-size:15px;line-height:1.2}
+.card .el{font-size:13px;color:var(--mut)}
+.card[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--acc)}
+.card .tag{font-size:12px;color:var(--shell);font-weight:700}
+.shelf{margin-top:34px}
+.shelf h3{font-size:26px;margin-bottom:10px}
+.empty{color:var(--mut);border:2px dashed var(--line);border-radius:16px;padding:18px;margin:0}
+</style>
+<section class="band cands" aria-label="후보">
+  <div class="wrap">
+    <h2>이번 뽑기</h2>
+    <p class="sub">카드를 누르면 위 화면에 진화 라인 전체가 뜹니다. 카드에는 성숙기 모습이 보여요.</p>
+    <div class="grid" id="cands"></div>
+    <div class="shelf">
+      <h3>보관함</h3>
+      <div class="grid" id="kept"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pack{background:light-dark(#fff1e8,#24170f)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{background:var(--card);border-radius:18px;padding:14px;border:2px solid var(--line);display:grid;gap:10px}
+.slot label{font-weight:700;font-size:15px}
+.slot input{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+.mini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--scr);border-radius:10px;padding:6px}
+.mini canvas{background:transparent}
+.slot .nm{font-size:14px;color:var(--mut);margin:0}
+.out{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:22px}
+.out .zip{background:var(--shell);border-color:var(--shell);color:#fff;font-weight:700;min-height:52px;padding-inline:22px}
+.files{margin:16px 0 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.map{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:14px}
+.map b{font-weight:700}
+</style>
+<section class="band pack" aria-label="펫 팩">
+  <div class="wrap">
+    <h2>펫 팩</h2>
+    <p class="sub">세 라인을 슬롯에 넣고 ZIP으로 찍어내면, 내 손안 친구(pocket-friend)가 읽는 이름 그대로 <b>assets/</b> 폴더에 담깁니다. 게임의 <b>desktop</b> 폴더(main.py가 있는 곳)에 압축을 풀면 그림이 바뀌어요. 슬롯 이름이 루트 이름이자 파일 이름 앞부분입니다(기본 flame·beast·bloom).</p>
+    <div class="slots" id="slots"></div>
+    <ul class="map" id="map"></ul>
+    <div class="out">
+      <fieldset><legend>배율</legend><div class="seg" id="scales"></div></fieldset>
+      <button class="zip" id="zip" type="button">ZIP으로 찍어내기</button>
+    </div>
+    <p class="files" id="files"></p>
+  </div>
+</section>
+
+<dialog id="fb" style="border:0;border-radius:18px;padding:18px;max-width:min(92vw,720px);background:var(--card);color:var(--ink)">
+  <p style="margin-top:0">이 화면에서는 파일을 바로 저장할 수 없어요. 아래 그림을 길게 누르거나 오른쪽 클릭해서 저장하세요.</p>
+  <img id="fbimg" alt="찍어낸 시트" style="max-width:100%;image-rendering:pixelated;background:var(--scr);border-radius:10px">
+  <form method="dialog" style="margin-top:12px"><button>닫기</button></form>
+</dialog>
+
+<script src="gen.js"></script>
+<script>
+{
+const G = window.MonGen;
+const $ = (id) => document.getElementById(id);
+const MODES = [["full", "제한 없음"], ["q16", "16색 · 4비트"], ["q8", "8색 · 3비트"], ["q4", "4색 · 2비트"], ["gb", "게임보이 · 2비트"], ["lcd", "흑백 LCD · 1비트"]];
+const SIZES = [16, 24, 32], SCALES = [1, 2, 3, 4];
+// 펫 게임(pocket-friend) 파일 이름 ← 생성기 단계
+const PACK = [["baby", "baby"], ["teen", "child"], ["adult", "adult"], ["elder", "perfect"], ["ghost", "ghost"]];
+const KEY = "monforge.v1";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const seedOf = (base, i) => (Math.imul(base ^ 0x9e3779b9, 2654435761) + i * 40503 + 7) >>> 0;
+const cands = (s) => Array.from({ length: 12 }, (_, i) => {
+  const seed = seedOf(s.base, i);
+  const el = s.el === "random" ? G.ELEMENTS[G.rng(seed ^ 0x5bd1e995).int(6)] : s.el;
+  return { seed, el };
+});
+
+function fresh() {
+  const s = { el: "random", mode: "full", size: 32, scale: 3, base: 20261221, hist: [], kept: [], names: ["flame", "beast", "bloom"] };
+  const c = cands(s);
+  s.cur = c[0]; s.slots = [c[0], c[1], c[2]];
+  return s;
+}
+let st;
+function load(data) {
+  let saved = null;
+  if (data && data.base) saved = data;
+  else try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { saved = null; }
+  // 예전 기본 슬롯 이름을 그대로 쓰고 있었다면 새 루트 이름으로 바꿔 준다
+  if (saved && Array.isArray(saved.names) && saved.names.join() === "agumon,gabumon,guilmon") saved.names = ["flame", "beast", "bloom"];
+  st = Object.assign(fresh(), saved || {});
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+}
+
+// ---------------------------------------------------------- 그리기
+const lines = new Map(), pals = new Map(), cache = new Map();
+const lineOf = (r) => { const k = r.seed + r.el; if (!lines.has(k)) lines.set(k, G.makeLine(r.seed, r.el)); return lines.get(k); };
+const same = (a, b) => a && b && a.seed === b.seed && a.el === b.el;
+function palOf(line) {
+  const k = [line.seed, line.el, st.mode, st.size].join("|");
+  if (!pals.has(k)) pals.set(k, G.linePalette(line, st.mode, st.size));
+  return pals.get(k);
+}
+function img(line, stage, f = {}) {
+  const k = [line.seed, line.el, stage, st.mode, st.size, f.flick | 0, f.blink | 0].join("|");
+  if (!cache.has(k)) {
+    if (cache.size > 3000) cache.clear();
+    const sp = G.build(G.genomeOf(line, stage), { S: st.size, flick: f.flick | 0, blink: !!f.blink });
+    const lp = palOf(line);
+    cache.set(k, new ImageData(G.pixels(sp, st.mode, stage === "ghost" ? lp.ghost : lp.main), st.size, st.size));
+  }
+  return cache.get(k);
+}
+function paint(cv, f) {
+  const line = lineOf({ seed: +cv.dataset.seed, el: cv.dataset.el });
+  if (cv.width !== st.size) { cv.width = st.size; cv.height = st.size; }
+  cv.getContext("2d").putImageData(img(line, cv.dataset.stage, f), 0, 0);
+}
+const cvs = (r, stage, label) => `<canvas data-seed="${r.seed}" data-el="${r.el}" data-stage="${stage}" role="img" aria-label="${label}"></canvas>`;
+const elName = (el) => `<span class="dot" style="background:${G.EL_COLOR[el]}"></span>${G.EL_KO[el]}`;
+
+function drawHero() {
+  const line = lineOf(st.cur);
+  $("meta").innerHTML = `<h2></h2><span>${elName(line.el)}</span><span>${line.sec ? "흔적 속성 " + G.EL_KO[line.sec] : "흔적 속성 없음"}</span><span>${line.attr}</span><span>시드 ${line.seed}</span>`;
+  $("meta").querySelector("h2").textContent = line.names.ultimate.replace(/몬$/, "") + " 계열";
+  $("hero").innerHTML = G.STAGES.map((s) => `<figure>${cvs(st.cur, s, G.STAGE_KO[s] + " " + line.names[s])}<figcaption><b>${G.STAGE_KO[s]}</b><span></span></figcaption></figure>`).join("");
+  $("hero").querySelectorAll("figcaption span").forEach((el, i) => { el.textContent = line.names[G.STAGES[i]]; });
+  const kept = st.kept.some((k) => same(k, st.cur));
+  $("keep").textContent = kept ? "보관함에서 빼기" : "보관하기";
+  $("keep").classList.toggle("on", kept);
+}
+function cardHTML(r) {
+  const line = lineOf(r), kept = st.kept.some((k) => same(k, r)), slot = st.slots.findIndex((s) => same(s, r));
+  return `<button class="card" type="button" data-seed="${r.seed}" data-el="${r.el}" aria-pressed="${same(r, st.cur)}">${cvs(r, "adult", line.names.adult)}<span class="nm">${line.names.adult}</span><span class="el">${elName(r.el)}</span>${kept || slot >= 0 ? `<span class="tag">${[kept ? "보관됨" : "", slot >= 0 ? "슬롯 " + (slot + 1) : ""].filter(Boolean).join(" · ")}</span>` : ""}</button>`;
+}
+function drawLists() {
+  $("cands").innerHTML = cands(st).map(cardHTML).join("");
+  $("kept").innerHTML = st.kept.length ? st.kept.map(cardHTML).join("") : `<p class="empty" style="grid-column:1/-1">마음에 드는 라인을 위 화면에서 <b>보관하기</b>로 모아두면 다음 뽑기 뒤에도 여기 남아요.</p>`;
+}
+function fileName(i) {
+  return (st.names[i] || "").toLowerCase().replace(/[^a-z0-9_-]/g, "") || `mon${i + 1}`;
+}
+function drawSlots() {
+  $("slots").innerHTML = st.slots.map((r, i) => `<div class="slot"><label for="slot${i}">슬롯 ${i + 1} 이름<input id="slot${i}" type="text" autocomplete="off" spellcheck="false" value=""></label>${
+    r ? `<div class="mini">${PACK.map(([, s]) => cvs(r, s, G.STAGE_KO[s])).join("")}</div><p class="nm"></p>` : `<p class="empty">비어 있어요. 위 화면에서 <b>슬롯 ${i + 1}에 넣기</b>를 누르세요.</p>`}</div>`).join("");
+  st.slots.forEach((r, i) => {
+    $("slot" + i).value = st.names[i];
+    if (r) $("slots").children[i].querySelector(".nm").textContent = `${lineOf(r).names.ultimate.replace(/몬$/, "")} 계열 · ${G.EL_KO[r.el]}`;
+  });
+  drawFiles();
+}
+function drawFiles() {
+  const n = st.slots.filter(Boolean).length;
+  const names = st.slots.map((r, i) => r ? PACK.map(([k]) => `${fileName(i)}_${k}.png`).join(", ") : "").filter(Boolean);
+  $("files").textContent = n ? `assets/ 안에 들어갈 파일 ${n * PACK.length}개: ${names.join(" / ")} (+ 이름과 시드를 적은 monster_pack.json)` : "슬롯에 라인을 하나 이상 넣어주세요.";
+  $("zip").disabled = !n;
+}
+function drawControls() {
+  const seg = (name, items, cur) => items.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}"${String(v) === String(cur) ? " checked" : ""}><span>${t}</span></label>`).join("");
+  $("els").innerHTML = seg("el", [["random", "랜덤"], ...G.ELEMENTS.map((e) => [e, `<span class="dot" style="background:${G.EL_COLOR[e]}"></span>${G.EL_KO[e]}`])], st.el);
+  $("modes").innerHTML = seg("mode", MODES, st.mode);
+  $("sizes").innerHTML = seg("size", SIZES.map((v) => [v, v + "px"]), st.size);
+  $("scales").innerHTML = seg("scale", SCALES.map((v) => [v, v + "배" + (v === 3 ? " (추천)" : "")]), st.scale);
+  $("map").innerHTML = PACK.map(([k, s]) => `<li>${G.STAGE_KO[s]} → <b>${k}</b></li>`).join("");
+}
+function drawSeed() {
+  $("seedinfo").textContent = `뽑기 번호 ${st.base}. 같은 번호와 설정이면 언제나 같은 몬스터가 나와요.`;
+  $("undo").disabled = !st.hist.length;
+}
+function all() {
+  document.documentElement.dataset.mode = st.mode;
+  drawHero(); drawLists(); drawSlots(); drawSeed(); frame(true); save();
+}
+
+// ---------------------------------------------------------- 움직임
+let tick = 0;
+function frame(force) {
+  if (!force) tick++;
+  const flick = reduce ? 0 : tick % 2, blink = !reduce && tick % 11 === 10;
+  document.querySelectorAll("#hero canvas").forEach((cv) => paint(cv, { flick, blink }));
+  document.querySelectorAll("#cands canvas, #kept canvas, #slots canvas").forEach((cv) => paint(cv, { flick }));
+}
+
+// ---------------------------------------------------------- 파일
+function scaled(line, stage) {
+  const S = st.size, k = st.scale, c = document.createElement("canvas");
+  c.width = c.height = S * k;
+  const src = document.createElement("canvas"); src.width = src.height = S;
+  src.getContext("2d").putImageData(img(line, stage), 0, 0);
+  const ctx = c.getContext("2d"); ctx.imageSmoothingEnabled = false; ctx.drawImage(src, 0, 0, S * k, S * k);
+  return c;
+}
+const blobOf = (c) => new Promise((ok) => c.toBlob(ok, "image/png"));
+let dlp = null;
+const downloads = () => (dlp = dlp || (window.claude && window.claude.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null)));
+const say = (t) => { $("msg").textContent = t; };
+async function offer(filename, blob, fallbackCanvas) {
+  const d = await downloads();
+  if (!d && !window.claude) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say(`${filename} 저장했어요.`);
+    return;
+  }
+  if (!d) {
+    if (fallbackCanvas) { $("fbimg").src = fallbackCanvas.toDataURL("image/png"); $("fb").showModal(); }
+    else say("이 화면에서는 파일 저장이 안 돼요. claude.ai에서 이 페이지를 열어 주세요.");
+    return;
+  }
+  try { await d.save({ filename, data: blob }); say(`${filename} 저장했어요.`); }
+  catch (e) {
+    const c = e && e.code;
+    say(c === "declined" ? "저장을 취소했어요." : c === "rate_limited" ? "이미 저장 창이 열려 있어요. 잠시 뒤 다시 눌러 주세요." : "이 화면에서는 파일 저장이 안 돼요.");
+  }
+}
+async function saveSheet() {
+  const line = lineOf(st.cur), S = st.size * st.scale, c = document.createElement("canvas");
+  c.width = S * G.STAGES.length; c.height = S;
+  const ctx = c.getContext("2d");
+  G.STAGES.forEach((s, i) => ctx.drawImage(scaled(line, s), i * S, 0));
+  await offer(`${line.names.ultimate.replace(/몬$/, "")}_계열_${st.mode}_${st.size}px.png`, await blobOf(c), c);
+}
+
+const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = (u) => { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+// 압축 없는(store) ZIP
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], cen = [];
+  let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [12, 0x21, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, nm.length, 2]].forEach(([o, v, w]) => w === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    const c = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [14, 0x21, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, nm.length, 2], [42, off, 4]].forEach(([o, v, w]) => w === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    cen.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + n;
+  }
+  const size = cen.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+async function savePack() {
+  const files = [], meta = { 만든_곳: "몬스터 찍어내기", 색: st.mode, 크기: st.size, 배율: st.scale, 슬롯: [] };
+  for (let i = 0; i < 3; i++) {
+    const r = st.slots[i]; if (!r) continue;
+    const line = lineOf(r), nm = fileName(i), names = {};
+    for (const [k, s] of PACK) {
+      files.push({ name: `assets/${nm}_${k}.png`, data: new Uint8Array(await (await blobOf(scaled(line, s))).arrayBuffer()) });
+      names[k] = line.names[s];
+    }
+    meta.슬롯.push({ 파일_이름: nm, 시드: line.seed, 속성: line.el, 흔적_속성: line.sec, 성향: line.attr, 이름: names });
+  }
+  files.push({ name: "assets/monster_pack.json", data: new TextEncoder().encode(JSON.stringify(meta, null, 2)) });
+  await offer(`monster_pack_${st.mode}_${st.size}px.zip`, zip(files));
+}
+
+// ---------------------------------------------------------- 이벤트
+$("ctl").addEventListener("change", (e) => {
+  const t = e.target; if (t.name === "el") st.el = t.value;
+  if (t.name === "mode") st.mode = t.value;
+  if (t.name === "size") st.size = +t.value;
+  all();
+});
+$("scales").addEventListener("change", (e) => { st.scale = +e.target.value; save(); });
+$("reroll").addEventListener("click", () => {
+  st.hist.push(st.base); if (st.hist.length > 30) st.hist.shift();
+  st.base = (Math.random() * 1e9) >>> 0; st.cur = cands(st)[0]; all();
+});
+$("undo").addEventListener("click", () => { if (!st.hist.length) return; st.base = st.hist.pop(); st.cur = cands(st)[0]; all(); });
+const pick = (e) => { const b = e.target.closest(".card"); if (!b) return; st.cur = { seed: +b.dataset.seed, el: b.dataset.el }; drawHero(); drawLists(); frame(true); save(); };
+$("cands").addEventListener("click", pick);
+$("kept").addEventListener("click", pick);
+$("keep").addEventListener("click", () => {
+  const i = st.kept.findIndex((k) => same(k, st.cur));
+  if (i >= 0) st.kept.splice(i, 1); else st.kept.unshift({ ...st.cur });
+  drawHero(); drawLists(); frame(true); save();
+});
+document.querySelectorAll("[data-slot]").forEach((b) => b.addEventListener("click", () => {
+  st.slots[+b.dataset.slot] = { ...st.cur }; drawLists(); drawSlots(); frame(true); save();
+  say(`슬롯 ${+b.dataset.slot + 1}에 넣었어요.`);
+}));
+$("slots").addEventListener("input", (e) => { const i = +e.target.id.replace("slot", ""); st.names[i] = e.target.value; drawFiles(); save(); });
+$("sheet").addEventListener("click", saveSheet);
+$("zip").addEventListener("click", savePack);
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => st);
+const start = (data) => { load(data); drawControls(); all(); downloads(); if (!reduce) setInterval(frame, 340); };
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+</script>
+</body>
+</html>

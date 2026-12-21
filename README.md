@@ -8,6 +8,7 @@
 |---|---|---|---|---|---|---|
 | 절대색감 | [`games/color-sense`](games/color-sense) | 3초 본 색을 비슷한 색 스펙트럼에서 찾아내는 색 기억 게임 | ✅ claude.ai 아티팩트 | ✅ v1.3 | — | Firebase TOP 3 |
 | 바탕화면 몬스터 | [`games/desktop-monster`](games/desktop-monster) | 휴지통에 버린 파일과 CPU 열기를 먹고 랜덤 진화하며 작업표시줄 위를 돌아다니는 몬스터 | — | — | ✅ Windows v0.1 | — |
+| 내 손안 친구 | [`games/pocket-friend`](games/pocket-friend) | 알에서 깨어난 몬스터를 먹이고 놀아주고 재우며 키우는 다마고치식 육성 게임. 세 갈래 진화 루트, 미니게임, 상점 | — | — | ✅ v1.0 | — |
 
 ## 폴더 구조
 
@@ -27,13 +28,18 @@
     │   │   └── android/       ← 안드로이드 네이티브 프로젝트
     │   └── firebase/
     │       └── firestore.rules ← 랭킹 서버 보안 규칙
-    └── desktop-monster/       ← 데스크톱 게임
+    ├── desktop-monster/       ← 데스크톱 게임
+    │   ├── README.md
+    │   ├── desktop/           ← Windows 데스크톱 버전 (Python + PySide6)
+    │   │   ├── *.py           ← 실행·센서·진화·스프라이트·화면 코드
+    │   │   ├── requirements.txt
+    │   │   └── tests/
+    │   └── screenshots/       ← README 그림
+    └── pocket-friend/         ← 데스크톱 육성 게임
         ├── README.md
-        ├── desktop/           ← Windows 데스크톱 버전 (Python + PySide6)
-        │   ├── *.py           ← 실행·센서·진화·스프라이트·화면 코드
-        │   ├── requirements.txt
-        │   └── tests/
-        └── screenshots/       ← README 그림
+        ├── desktop/           ← PySide6 앱 + assets/ 몬스터 그림
+        ├── tools/monster-forge/ ← 몬스터 그림 생성기 (브라우저·명령줄)
+        └── screenshots/
 ```
 
 ## 공통 규칙
