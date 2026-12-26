@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">절대감각</string>
+    <string name="title_activity_main">절대감각</string>
+    <string name="package_name">kr.colorsense.sensetest</string>
+    <string name="custom_url_scheme">kr.colorsense.sensetest</string>
+</resources>

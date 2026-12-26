@@ -37,7 +37,7 @@ keytool -genkeypair -keystore android/app/<게임>-release.jks -alias <게임> \
 
 - 지금 쓰는 Firebase 프로젝트를 같이 씁니다. 설정값(`config.js`)도 같은 값을 그대로 쓰면 됩니다.
 - 게임마다 컬렉션 이름을 따로 씁니다: `<게임ID>_scores` (예: `word-chain_scores`)
-- `firebase/firestore.rules`에 새 컬렉션 규칙을 추가하고, Firebase 콘솔의 규칙에도 **모든 게임의 규칙을 합쳐서** 게시합니다. 콘솔에는 규칙 파일이 하나뿐이라, 한 게임 규칙만 붙여넣으면 다른 게임 랭킹이 막힙니다.
+- `firebase/firestore.rules`에 새 컬렉션 규칙을 추가하고, Firebase 콘솔의 규칙에도 **모든 게임의 규칙을 합쳐서** 게시합니다. 콘솔에는 규칙 파일이 하나뿐이라, 한 게임 규칙만 붙여넣으면 다른 게임 랭킹이 막힙니다. 지금까지 합친 최신 규칙은 `games/sense-test/firebase/firestore.rules`에 있으니, 여기에 새 게임 규칙을 더해서 쓰세요.
 - 읽기를 아끼려면 절대색감처럼 버튼을 누를 때만 상위 몇 명을 읽고, 실시간 구독은 쓰지 않습니다.
 
 ## 4. 목록에 올리기

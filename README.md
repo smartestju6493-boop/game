@@ -7,6 +7,7 @@
 | 게임 | 폴더 | 한 줄 소개 | 웹 | 안드로이드 | 데스크톱 | 랭킹 |
 |---|---|---|---|---|---|---|
 | 절대색감 | [`games/color-sense`](games/color-sense) | 3초 본 색을 비슷한 색 스펙트럼에서 찾아내는 색 기억 게임 | ✅ claude.ai 아티팩트 | ✅ v1.3 | — | Firebase TOP 3 |
+| 절대감각 | [`games/sense-test`](games/sense-test) | 비율·박자·시간·개수·각도를 감으로만 맞히는 5문항 감각 테스트 | ✅ claude.ai 아티팩트 | ✅ v1.0 | — | Firebase TOP 3 |
 | 바탕화면 몬스터 | [`games/desktop-monster`](games/desktop-monster) | 휴지통에 버린 파일과 CPU 열기를 먹고 랜덤 진화하며 작업표시줄 위를 돌아다니는 몬스터 | — | — | ✅ Windows v0.1 | — |
 
 ## 폴더 구조
@@ -27,6 +28,7 @@
     │   │   └── android/       ← 안드로이드 네이티브 프로젝트
     │   └── firebase/
     │       └── firestore.rules ← 랭킹 서버 보안 규칙
+    ├── sense-test/            ← 절대감각 (color-sense와 같은 구조)
     └── desktop-monster/       ← 데스크톱 게임
         ├── README.md
         ├── desktop/           ← Windows 데스크톱 버전 (Python + PySide6)
